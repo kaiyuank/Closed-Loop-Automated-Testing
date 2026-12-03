@@ -13,6 +13,17 @@ and STM32H743 MCU -- that share the same DAC bias generation hardware, selectabl
 by jumper. All signals to and from the DUT route through a ZIF40 connector chain
 on the motherboard into a daughterboard then to a package-specific DUT adapter.
 
+## At a Glance
+
+| 40 | 8 | 2 | 3.2 MSPS |
+| :---: | :---: | :---: | :---: |
+| DAC bias outputs (16-bit, 0–5 V) | differential ADC inputs (24-bit, two ADS131A04) | current paths (switchable TIA gain) | transient capture (STM32 internal ADC) |
+
+The same V3 motherboard, firmware, and Python drivers are used by the
+[RCN Test Station](https://aimlab-wustl.github.io/RCNteststation/). The capstone
+adds bench-instrument control, the automated test pipeline, and adaptive testing on
+top of this hardware; see [Unified Python Control](../automation/python-control).
+
 ## Block Diagram
 
 ![Test station signal paths and control architecture](/img/system-block-diagram.svg)

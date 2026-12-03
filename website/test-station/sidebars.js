@@ -107,16 +107,22 @@ const sidebars = {
         {
           type: 'category',
           label: 'Op-Amp',
-          items: ['measurements/opamp/opamp-overview'],
+          items: [
+            'measurements/opamp/opamp-overview',
+            'measurements/opamp/mcp6241-follower',
+          ],
         },
       ],
     },
     {
       type: 'category',
-      label: 'Automation & AI',
+      label: 'Automation & Adaptive Testing',
+      collapsed: false,
       items: [
         'automation/automation-overview',
+        'automation/python-control',
         'automation/adaptive-ac',
+        'automation/measurement-launcher',
       ],
     },
   ],

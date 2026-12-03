@@ -1,9 +1,10 @@
-# Test Station Website
+# Closed-Loop Automated Testing Website
 
-This directory contains the Docusaurus website for the Automated Analog and Neuromorphic Integrated Circuits Test-Station.
+This directory contains the Docusaurus website for the ESE 4970 capstone project **Automated and Closed-Loop Testing Platform for Analog ICs** (Sam Kang, Alson Yau, Simon He; advisor Prof. Shantanu Chakrabartty).
 
-- **Public website:** https://aimlab-wustl.github.io/RCNteststation/
-- **Main repository:** https://github.com/aimlab-wustl/RCNteststation
+- **Public website:** https://kaiyuank.github.io/Closed-Loop-Automated-Testing/
+- **Repository:** https://github.com/kaiyuank/Closed-Loop-Automated-Testing
+- **Related project:** [RCN Test Station](https://aimlab-wustl.github.io/RCNteststation/), which shares the hardware, firmware, and Python drivers
 
 ## Requirements
 
@@ -24,7 +25,7 @@ Start the local development server:
 npm start
 ```
 
-The website will normally open at `http://localhost:3000/RCNteststation/`. Most documentation and style changes appear without restarting the server.
+The website will normally open at `http://localhost:3000/Closed-Loop-Automated-Testing/`. Most documentation and style changes appear without restarting the server.
 
 ## Production build
 
@@ -44,27 +45,17 @@ Do not commit `node_modules/`, `.docusaurus/`, or `build/`.
 
 ## Deployment
 
-GitHub Actions automatically builds and deploys the website when changes under `website/test-station/` are pushed to the `main` branch.
-
-Deployment can also be started manually:
-
-1. Open the repository’s **Actions** tab.
-2. Select **Deploy Docusaurus to GitHub Pages**.
-3. Choose **Run workflow**.
-
-The deployment workflow is defined in:
-
-```text
-.github/workflows/deploy.yml
-```
+GitHub Actions builds and deploys the website when changes under `website/test-station/` are pushed to the `main` branch. The workflow is defined in `.github/workflows/`.
 
 ## Directory structure
 
 | Path | Contents |
 | --- | --- |
 | `docs/` | Documentation pages |
-| `src/pages/` | Custom homepage |
+| `docs/automation/` | Test pipeline, Python control, adaptive AC analysis, Measurement Launcher GUI |
+| `src/pages/` | Custom homepage (follows the project poster) |
 | `src/css/` | Global website styling |
 | `static/img/` | Images, diagrams, plots, and other static assets |
+| `static/img/capstone/` | Capstone figures: bench photo, GUI screenshots, MCP6241 plots, adaptive-sweep snapshot |
 | `sidebars.js` | Documentation sidebar organization |
 | `docusaurus.config.js` | Website metadata, navigation, and deployment configuration |

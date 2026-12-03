@@ -15,7 +15,13 @@ across different DUTs by changing a small set of parameters at instantiation.
 Depending on the pipeline, measurements combine the DAC80508 and NI USB-6212
 for bias generation and low-speed acquisition, the ADS131A04 for precision
 voltage acquisition, the OPA3S328 TIA for current measurement, and the STM32
-internal ADC for transient capture.
+internal ADC for transient capture. Bench instruments (function generator and
+oscilloscope) join the same Python scripts for AC stimulus and higher-frequency
+capture; see [Unified Python Control](../automation/python-control).
+
+Every pipeline follows the same five steps: configure, set bias and stimulus,
+acquire, analyze, and save data and plots. See
+[Automated Test Pipeline](../automation/automation-overview).
 
 ## Available Pipelines
 
@@ -30,7 +36,10 @@ internal ADC for transient capture.
 | [Op-Amp -- Input bias current](./opamp/opamp-overview#input-bias-current-opa_ibpy----ibtest) | `OPA_Ib.py` | Ib+, Ib-, Ios | Implemented |
 | [Op-Amp -- Step response](./opamp/opamp-overview#step-response-steptestpy) | `steptest.py` | Slew rate, rise time, overshoot | Implemented |
 | [Op-Amp -- Adaptive AC Bode](../automation/adaptive-ac.md) | — | Gain + phase vs frequency, bandwidth | Implemented |
+| [Op-Amp -- DC tracking (bench)](./opamp/mcp6241-follower#dc-tracking) | — | Follower gain, tracking error | Implemented |
+| [Op-Amp -- Step response (bench)](./opamp/mcp6241-follower#step-response) | — | Slew rate, edge time, overshoot, settling | Implemented |
 | Op-Amp -- Noise PSD | — | Input-referred noise spectral density | In progress |
+| Op-Amp -- AC PSRR | — | Supply rejection vs frequency | In progress |
 
 ## Output Files
 

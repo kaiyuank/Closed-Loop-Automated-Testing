@@ -67,8 +67,8 @@ pip install -r requirements.txt
 ```text
 # DAQ and instrument control
 nidaqmx          # NI USB-6212 control
-pyvisa           # Keithley 2450 VISA interface
-pyserial         # STM32 USB CDC communication
+pyvisa           # VISA instruments: Keithley 2450, oscilloscope, function generator
+pyserial         # STM32 USB CDC and serial instruments
 
 # Numerical and scientific computing
 numpy
@@ -83,6 +83,9 @@ h5py             # HDF5 for large measurement datasets
 
 # Utilities
 tqdm             # Progress bars for long sweeps
+
+# Adaptive testing
+ax-platform      # Ax: Gaussian-process Bayesian optimization for the adaptive AC sweep
 ```
 
 ### Scripts Path Convention

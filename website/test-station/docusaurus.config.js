@@ -35,7 +35,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Closed-Loop Automated Testing',
-  tagline: 'Automated and adaptive characterization of analog integrated circuits',
+  tagline: 'Automated and Closed-Loop Testing Platform for Analog ICs',
   favicon: 'img/favicon.ico',
 
   url: 'https://kaiyuank.github.io',
@@ -132,6 +132,27 @@ const config = {
             ],
           },
           {
+            title: 'Automation',
+            items: [
+              {
+                label: 'Test Pipeline',
+                to: '/docs/automation/automation-overview',
+              },
+              {
+                label: 'Python Control',
+                to: '/docs/automation/python-control',
+              },
+              {
+                label: 'Adaptive AC Analysis',
+                to: '/docs/automation/adaptive-ac',
+              },
+              {
+                label: 'Measurement Launcher',
+                to: '/docs/automation/measurement-launcher',
+              },
+            ],
+          },
+          {
             title: 'Hardware',
             items: [
               {
@@ -150,6 +171,10 @@ const config = {
               {
                 label: 'GitHub Repository',
                 href: 'https://github.com/kaiyuank/Closed-Loop-Automated-Testing',
+              },
+              {
+                label: 'RCN Test Station',
+                href: 'https://aimlab-wustl.github.io/RCNteststation/',
               },
             ],
           },

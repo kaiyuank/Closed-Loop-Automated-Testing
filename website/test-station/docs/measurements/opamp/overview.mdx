@@ -18,6 +18,11 @@ the motherboard) in a gain-11 non-inverting configuration.
 The pipeline covers: DC gain, Vos, INL, output swing, CMR, DC PSRR, input bias current,
 and step response.
 
+A second op-amp workflow uses Python-controlled bench instruments (function generator
+and oscilloscope) on an MCP6241 unity-gain follower; see
+[MCP6241 Follower](./mcp6241-follower). Small-signal frequency response is measured with
+the [adaptive AC pipeline](../../automation/adaptive-ac.md).
+
 ## Setup
 
 The gain-11 fixture is shared by DC, PSRR, Ib, and step response tests.
