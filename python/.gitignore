@@ -1,0 +1,27 @@
+# Kept off GitHub: local settings and every file a test run writes.
+# (The measured data lives in the separate data/ folder.)
+
+__pycache__/
+*.py[cod]
+.vscode/
+
+# per-bench calibration and GUI settings
+tia_cal.json
+cal_ads131.json
+*_settings.json
+
+# run outputs
+results/
+test/
+adc_characterization/
+dac_characterization/
+*.h5
+*.hdf5
+*.npz
+*.mat
+MosTesting/test*_raw_*.csv
+MosTesting/test*_summary_*.json
+MosTesting/test*_final_*.png
+OPATesting/*.csv
+OPATesting/*.json
+OPATesting/*.png
