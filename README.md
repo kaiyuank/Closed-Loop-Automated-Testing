@@ -79,23 +79,6 @@ cd station_gui
 python run_station_gui.py
 ```
 
-Bench instruments from a script:
-
-```python
-import instruments as inst
-
-afg = inst.connect("afg")
-scope = inst.connect("scope")
-
-afg.sine(1e3, vpp=1.0)                # 1 kHz, 1 Vpp, output on
-print(scope.measure("pk2pk", 1))      # V
-t, v = scope.read_waveform(1)         # numpy arrays in s and V
-
-afg.all_off()
-```
-
-The same functions work for every supported brand. The supported models and the full API are in [External Instruments](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/instruments/instruments-overview).
-
 ## Station GUI
 
 The Station GUI connects to the STM32 and the NI USB-6212, sets any DAC or NI AO output as a stimulus (DC, sine, square, triangle, ramp, or steps), plots every ADC, TIA, and NI channel live, and reads and writes the digital I/O. From the same window:
