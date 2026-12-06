@@ -11,7 +11,7 @@ sidebar_position: 3
 
 A fixed dense sweep spends most of its points where the response is flat. The adaptive sweep instead fits a Gaussian-process (GP) model of gain versus log-frequency, built with [Ax](https://ax.dev/), and uses the measurements taken so far to choose each new frequency. New measurements concentrate around the amplifier's −3 dB crossing, which is the quantity the sweep is meant to find.
 
-The method is **target-guided**: the −3 dB target sets where to search, and within that region the next frequency is the one where the model is least certain and the gain is changing fastest.
+The method is target-guided: the −3 dB target sets where to search, and within that region the next frequency is the one where the model is least certain and the gain is changing fastest.
 
 ![Adaptive sweep in progress](/img/capstone/adaptive_gp_snapshot.png)
 
@@ -81,6 +81,23 @@ The model's bandwidth estimate settles near the independently verified −3 dB r
 
 ![Adaptive bandwidth estimate convergence](/img/adaptive-ac/adaptive_bandwidth_convergence.png)
 
+## Test Station Version
+
+The same method also runs on the test station in the [Amplifier Bode](../gui/amplifier-bode) window. NI AO1 drives the sine and NI AI0 reads the output, so no function generator or oscilloscope is needed. The window uses a two-phase rule: it first places points where the model is most uncertain, then places points around the −3 dB crossing.
+
+```text
+Explore:      u = argmax [ σn/max σn · (1 + λ·|dμn/du| / max) ]       whole sweep
+−3 dB focus:  u = argmax [ σn/max σn + γ·exp(−(μn − target)² / 2w²) ]  −3 dB bracket
+
+Defaults: λ = 1, γ = 1, w = 1 dB
+```
+
+| Item | Value |
+| --- | --- |
+| Device | MCP6002 non-inverting amplifier, nominal gain 101 |
+| Measurements | 3 passband + 10 coarse + 15 explore + 10 focus = 38 |
+| −3 dB bandwidth | 10.21 kHz (95% interval 10.19 to 10.22 kHz) |
+
 ## Reuse
 
-The same pipeline applies to other amplifiers and post-tapeout devices by changing the test configuration and search range. It can be launched from the [Measurement Launcher GUI](./measurement-launcher), and the next step is to apply the fixed and adaptive workflows to AC PSRR.
+The same pipeline applies to other amplifiers and post-tapeout devices by changing the test configuration and search range. It can be run from the [Measurement Launcher GUI](./measurement-launcher) with bench instruments, or from the [Amplifier Bode](../gui/amplifier-bode) window on the test station. The next step is to apply the fixed and adaptive workflows to AC PSRR.

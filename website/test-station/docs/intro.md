@@ -19,7 +19,7 @@ Testing an analog integrated circuit after tape-out usually takes a bench of sta
 This capstone combines three parts in one automated workflow:
 
 1. **Programmable hardware.** A custom test-station PCB with STM32 firmware: precision DACs for bias, precision and high-speed ADCs for acquisition.
-2. **Python automation.** One Python layer runs the board and bench instruments through reusable test routines. A shared instrument library controls oscilloscopes, function generators, multimeters, power supplies, and SourceMeters from five brands with the same functions, and the Station GUI runs the board and these instruments from one window.
+2. **Python automation.** One Python layer runs the board and bench instruments through reusable test routines, an instrument library, and the Station GUI.
 3. **Adaptive characterization.** A Gaussian-process model picks each next test frequency from earlier results, concentrating measurements near the −3 dB crossing.
 
 Commercial operational amplifiers are the demonstration devices, with the goal of applying the same workflow to post-tapeout analog ICs.
@@ -30,7 +30,7 @@ Commercial operational amplifiers are the demonstration devices, with the goal o
 
 ![Station GUI main window](/img/gui/station_gui_main.png)
 
-*The Station GUI: stimulus on the left, every acquisition channel plotted live on the right. Bench instruments and the adaptive Bode sweep open from the toolbar.*
+*Station GUI: stimulus settings on the left, live plot of the acquisition channels on the right.*
 
 ## Highlights
 
@@ -68,7 +68,7 @@ These figures describe specific demonstrations, not a guaranteed result for ever
 | Adaptive AC Bode sweep | Implemented and compared with a dense sweep |
 | Station GUI: stimulus, live acquisition, digital I/O | Working on the bench |
 | Amplifier Bode window (adaptive sweep on the station) | Working on the bench (MCP6002) |
-| Instrument library: 5 instrument types, 5 brands | Tektronix MDO3024 and AFG2021 used on the bench; other models written from the programmer manuals |
+| Instrument library (scope, function generator, multimeter, power supply, SMU) | Working with Tektronix MDO3024 and AFG2021 |
 | Measurement Launcher GUI | Basic framework working |
 | Noise and AC PSRR workflows | In progress |
 | Integrated multi-test closed-loop sequence | In progress |

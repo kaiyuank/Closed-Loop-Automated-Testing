@@ -287,7 +287,7 @@ export default function Home() {
                     same script: one set of functions per type, for Tektronix, Keysight,
                     Rigol, Siglent, and Keithley.
                   </li>
-                  <li>Connected instruments are detected automatically from their *IDN? reply.</li>
+                  <li>Connected instruments are detected automatically.</li>
                 </ul>
                 <div className={styles.tagRow}>
                   {instrumentTypes.map((type) => (
