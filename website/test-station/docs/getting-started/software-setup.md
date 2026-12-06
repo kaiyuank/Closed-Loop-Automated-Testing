@@ -136,6 +136,8 @@ keithley = rm.open_resource('USB0::0x05E6::0x2450::04345889::INSTR')
 print(keithley.query('*IDN?'))
 ```
 
+To list every connected bench instrument and the driver it gets, run `python -m instruments` from the `python/` folder. See [External Instruments](../instruments/instruments-overview).
+
 ---
 
 ## 5. Verify Everything

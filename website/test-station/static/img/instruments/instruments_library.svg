@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 290" width="880" height="290" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Instrument library structure</title>
+  <desc>A script or the Station GUI calls one class per instrument type (Scope, FunctionGenerator, Multimeter, PowerSupply, SMU). One driver file per brand fills in the SCPI commands, and PyVISA sends them to the instrument over USB, LAN or GPIB.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#626569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="290" fill="#ffffff"/>
+
+  <!-- Script / GUI -->
+  <rect x="16" y="110" width="150" height="74" rx="6" fill="#f2f2f2" stroke="#a6a8ab" stroke-width="1.5"/>
+  <text x="91" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#1f1f1f">Script or GUI</text>
+  <text x="91" y="161" text-anchor="middle" font-size="13" fill="#55585b">detect() · connect()</text>
+
+  <!-- Types -->
+  <text x="321" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#55585b">One class per type (same functions)</text>
+  <rect x="216" y="38" width="210" height="232" rx="8" fill="#f7f7f7" stroke="#d0d2d4" stroke-width="1"/>
+  <g font-size="14" fill="#1f1f1f" text-anchor="middle">
+    <rect x="231" y="50" width="180" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="321" y="72">Scope</text>
+    <rect x="231" y="93" width="180" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="321" y="115">FunctionGenerator</text>
+    <rect x="231" y="136" width="180" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="321" y="158">Multimeter</text>
+    <rect x="231" y="179" width="180" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="321" y="201">PowerSupply</text>
+    <rect x="231" y="222" width="180" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="321" y="244">SMU</text>
+  </g>
+
+  <!-- Brands -->
+  <text x="571" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#55585b">One file per brand (SCPI commands)</text>
+  <rect x="476" y="38" width="190" height="232" rx="8" fill="#f7f7f7" stroke="#d0d2d4" stroke-width="1"/>
+  <g font-size="14" fill="#1f1f1f" text-anchor="middle" font-family="Consolas, Menlo, monospace">
+    <rect x="491" y="50" width="160" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="571" y="72">tektronix.py</text>
+    <rect x="491" y="93" width="160" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="571" y="115">keysight.py</text>
+    <rect x="491" y="136" width="160" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="571" y="158">rigol.py</text>
+    <rect x="491" y="179" width="160" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="571" y="201">siglent.py</text>
+    <rect x="491" y="222" width="160" height="34" rx="5" fill="#ffffff" stroke="#626569" stroke-width="1.3"/>
+    <text x="571" y="244">keithley.py</text>
+  </g>
+
+  <!-- Instrument -->
+  <rect x="716" y="110" width="148" height="74" rx="6" fill="#fbe9ec" stroke="#bb0d2e" stroke-width="1.5"/>
+  <text x="790" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#1f1f1f">Instrument</text>
+  <text x="790" y="161" text-anchor="middle" font-size="13" fill="#55585b">USB · LAN · GPIB</text>
+
+  <!-- arrows -->
+  <g fill="none" stroke="#626569" stroke-width="1.6">
+    <path d="M166,147 H214" marker-end="url(#arr)"/>
+    <path d="M426,147 H474" marker-end="url(#arr)"/>
+    <path d="M666,147 H714" marker-end="url(#arr)"/>
+  </g>
+  <text x="690" y="138" text-anchor="middle" font-size="11" fill="#55585b">PyVISA</text>
+</svg>

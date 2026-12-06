@@ -32,7 +32,7 @@ const projectParts = [
     number: '02',
     title: 'Python automation',
     description:
-      'One Python layer runs the board and external instruments through reusable test routines and a GUI.',
+      'One Python layer runs the board and bench instruments through reusable test routines, a shared instrument library, and GUIs.',
     link: '/docs/automation/python-control',
     linkText: 'Unified Python control',
   },
@@ -90,6 +90,38 @@ const adaptiveTable = [
   ['−3 dB bandwidth', '74.925 kHz', '75.020 kHz'],
 ];
 
+const guiWindows = [
+  {
+    title: 'External instruments',
+    description:
+      'Detects bench scopes, function generators, and multimeters over VISA and gives each one a tab, with a live scope view.',
+    image: '/img/gui/instruments_scope.png',
+    alt: 'External Instruments window with the oscilloscope tab and a live waveform',
+    link: '/docs/gui/external-instruments',
+    linkText: 'Instruments window',
+  },
+  {
+    title: 'Amplifier Bode',
+    description:
+      'Runs the adaptive Bode sweep on the station itself (NI AO sine, NI AI output, DAC bias) and draws every point live.',
+    image: '/img/gui/bode_window.png',
+    alt: 'Amplifier Bode window after an adaptive sweep of an MCP6002',
+    link: '/docs/gui/amplifier-bode',
+    linkText: 'Amplifier Bode',
+  },
+  {
+    title: 'Measurement Launcher',
+    description:
+      'Runs a registered test script with its parameters and output folder, so a full test runs without editing code.',
+    image: '/img/capstone/gui_launcher.png',
+    alt: 'Measurement Launcher window with script and output folder selection',
+    link: '/docs/automation/measurement-launcher',
+    linkText: 'Measurement Launcher',
+  },
+];
+
+const instrumentTypes = ['Oscilloscope', 'Function generator', 'Multimeter', 'Power supply', 'SourceMeter'];
+
 const nextSteps = [
   'Finish the noise and AC PSRR workflows.',
   'Integrate all tests into one closed-loop sequence, so earlier results set later test conditions.',
@@ -100,6 +132,22 @@ function Sub({children}) {
   return <sub>{children}</sub>;
 }
 
+function GuiCard({item}) {
+  const src = useBaseUrl(item.image);
+  return (
+    <article className={styles.focusCard}>
+      <div className={styles.cardShot}>
+        <img src={src} alt={item.alt} loading="lazy" />
+      </div>
+      <h3>{item.title}</h3>
+      <p>{item.description}</p>
+      <Link to={item.link} className={styles.textLink}>
+        {item.linkText} <span aria-hidden="true">→</span>
+      </Link>
+    </article>
+  );
+}
+
 export default function Home() {
   const boardPhoto = useBaseUrl('/img/teststation_back.jpg');
   const benchPhoto = useBaseUrl('/img/capstone/conventional_bench.jpg');
@@ -108,8 +156,7 @@ export default function Home() {
   const noisePlot = useBaseUrl('/img/adc/adc_noise_vs_speed.png');
   const stepPlot = useBaseUrl('/img/capstone/mcp6241_step_response.png');
   const gpSnapshot = useBaseUrl('/img/capstone/adaptive_gp_snapshot.png');
-  const launcherShot = useBaseUrl('/img/capstone/gui_launcher.png');
-  const parameterShot = useBaseUrl('/img/capstone/gui_parameters.png');
+  const mainWindowShot = useBaseUrl('/img/gui/station_gui_main.png');
 
   return (
     <Layout
@@ -236,14 +283,21 @@ export default function Home() {
                   </li>
                   <li>
                     For needs beyond the board, such as higher-frequency generation and
-                    capture, PyVISA / pySerial drivers add commercial oscilloscopes and
-                    function generators (e.g., Tektronix) to the same script.
+                    capture, a shared instrument library adds bench instruments to the
+                    same script: one set of functions per type, for Tektronix, Keysight,
+                    Rigol, Siglent, and Keithley.
                   </li>
-                  <li>Connected instruments are detected automatically.</li>
+                  <li>Connected instruments are detected automatically from their *IDN? reply.</li>
                 </ul>
-                <Link to="/docs/automation/python-control" className={styles.textLink}>
-                  How the control layer works <span aria-hidden="true">→</span>
-                </Link>
+                <div className={styles.tagRow}>
+                  {instrumentTypes.map((type) => (
+                    <span className={styles.tag} key={type}>{type}</span>
+                  ))}
+                </div>
+                <p className={styles.inlineLinks}>
+                  <Link to="/docs/automation/python-control">How the control layer works →</Link>
+                  <Link to="/docs/instruments/instruments-overview">External instruments →</Link>
+                </p>
               </div>
 
               <div className={styles.flow} role="img" aria-label="Host PC runs Python test scripts that control the test-station PCB and external instruments, which both connect to the device under test">
@@ -259,7 +313,7 @@ export default function Home() {
                   </div>
                   <div className={styles.flowBox}>
                     <strong>External instruments</strong>
-                    <span>PyVISA / pySerial · scope, function generator</span>
+                    <span>PyVISA · scope, AFG, DMM, PSU, SMU</span>
                   </div>
                 </div>
                 <span className={styles.flowArrow} aria-hidden="true">→</span>
@@ -517,30 +571,32 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Measurement Launcher GUI ─────────────────────────────────────── */}
+        {/* ── GUIs ───────────────────────────────────────────────────────── */}
         <section className={styles.section} id="gui">
           <div className={styles.container}>
             <div className={styles.sectionHeading}>
-              <p className={styles.kicker}>Measurement Launcher GUI</p>
-              <h2>Run a test without editing code</h2>
+              <p className={styles.kicker}>GUIs</p>
+              <h2>Run the station from one window</h2>
               <p>
-                The launcher selects a registered test script, sets its parameters and
-                output folder, and runs it, so the same pipeline is reused without editing
-                code.
+                The Station GUI connects to the board, sets any DAC or NI AO output as a
+                stimulus (DC, sine, square, triangle, ramp, or steps), plots every ADC, TIA,
+                and NI channel live, and reads and writes the digital I/O. Bench instruments
+                and the adaptive Bode sweep open from the same window.
               </p>
             </div>
-            <div className={styles.shotGrid}>
-              <figure className={styles.plotFigure}>
-                <img src={launcherShot} alt="Measurement Launcher window with script and output folder selection" loading="lazy" />
-                <figcaption>Script and output-folder selection</figcaption>
-              </figure>
-              <figure className={styles.plotFigure}>
-                <img src={parameterShot} alt="Parameter tab of the Measurement Launcher" loading="lazy" />
-                <figcaption>Parameters for the adaptive AC script</figcaption>
-              </figure>
+            <figure className={styles.plotFigure}>
+              <img src={mainWindowShot} alt="Station GUI main window with stimulus blocks and a live plot of four ADC channels" loading="lazy" />
+              <figcaption>
+                Main window: DAC steps and an NI AO triangle as stimulus, four ADS131A04 channels plotted live.
+              </figcaption>
+            </figure>
+            <div className={`${styles.focusGrid} ${styles.guiGrid}`}>
+              {guiWindows.map((item) => (
+                <GuiCard item={item} key={item.title} />
+              ))}
             </div>
-            <Link to="/docs/automation/measurement-launcher" className={styles.textLink}>
-              Using the launcher <span aria-hidden="true">→</span>
+            <Link to="/docs/gui/gui-overview" className={styles.textLink}>
+              Station GUI documentation <span aria-hidden="true">→</span>
             </Link>
           </div>
         </section>

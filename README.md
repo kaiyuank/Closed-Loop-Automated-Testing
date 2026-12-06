@@ -4,91 +4,145 @@
 **Washington University in St. Louis**
 
 **Team:** Sam Kang · Alson Yau · Simon He  
-**Project advisor:** Professor Shantanu Chakrabartty
+**Faculty advisor:** Professor Shantanu Chakrabartty
 
-[Project website](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/) · [Source repository](https://github.com/kaiyuank/Closed-Loop-Automated-Testing) · [Underlying RCN Test Station](https://aimlab-wustl.github.io/RCNteststation/)
+[Project website](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/) · [Documentation](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/intro) · [RCN Test Station](https://aimlab-wustl.github.io/RCNteststation/)
 
 ## Overview
 
-This capstone project develops a reusable **automated and closed-loop testing framework for analog integrated circuits**. It combines programmable measurement hardware, external laboratory instruments, embedded control, and Python-based characterization routines to reduce manual setup and improve measurement repeatability.
+Testing an analog IC after tape-out usually takes a bench of standalone instruments, each with its own software, rewired and reconfigured by hand for every device. This project combines three parts in one reproducible workflow:
 
-The primary demonstration uses operational amplifiers, with an architecture intended to support future post-tapeout analog and mixed-signal IC testing. In addition to conventional DC, AC, transient, power-supply rejection ratio (PSRR), and noise measurements, the project investigates **measurement-driven test planning** and **adaptive frequency selection**.
+1. **Programmable hardware:** a custom test-station PCB with STM32 firmware, precision DACs for bias, and precision and high-speed ADCs for acquisition.
+2. **Python automation:** one Python layer for the board and bench instruments, with reusable test routines, a multi-brand instrument library, and GUIs.
+3. **Adaptive characterization:** a Gaussian-process model chooses each next test frequency from earlier results, so measurements concentrate near the −3 dB crossing.
 
-## Project objectives
+Commercial op-amps are the demonstration devices; the goal is to apply the same workflow to post-tapeout analog ICs.
 
-- **Automated characterization:** Run reusable measurement routines, acquire raw data, extract specifications, and generate standardized plots and summaries.
-- **Closed-loop test planning:** Use results from earlier tests to select subsequent bias points, input amplitudes, frequency ranges, and acquisition settings while respecting safety limits.
-- **Adaptive AC analysis:** Apply Gaussian-process-based Bayesian optimization to select informative measurement frequencies instead of relying exclusively on dense fixed sweeps.
-- **Reproducibility:** Preserve measurement conditions, instrument settings, calibration details, and datasets for comparison and future reuse.
+## Highlights
 
-## System architecture
+| Area | Result |
+| --- | --- |
+| Adaptive AC sweep (LM741, gain 11 V/V) | 38 vs. 100 measurements, 60.9% less acquisition time, 0.127% difference in −3 dB bandwidth |
+| DAC (DAC80508 + ADR4525, 100 Ω / 1 µF filter) | 0.097 LSB maximum sampled interior best-fit residual |
+| ADC (ADS131A04) | About 7.1 µV RMS noise at 7.8125 kS/s |
+| MCP6241 unity-gain follower | DC gain 1.00044 V/V, slew rate +0.60 / −0.69 V/µs |
 
-The project builds on a modular instrument platform composed of:
+These figures describe specific demonstrations, not a guaranteed result for every device.
+
+## Hardware
 
 | Component | Role |
 | --- | --- |
-| **DAC80508 outputs** | 40 programmable, 16-bit DC bias/control channels (0–5 V) |
-| **ADS131A04 converters** | Eight differential, 24-bit precision ADC channels across two devices |
-| **STM32H743** | Embedded control, USB communication, and fast transient acquisition |
-| **Current-measurement front end** | Switchable transimpedance measurement paths |
-| **NI USB-6212 and external instruments** | Additional stimulus, acquisition, calibration, and reference measurements |
-| **Python software** | Instrument control, automated experiments, data analysis, and adaptive test planning |
+| DAC80508 ×5 | 40 programmable DC bias outputs, 16-bit, 0–5 V |
+| ADS131A04 ×2 | 8 differential precision inputs, 24-bit |
+| OPA3S328 TIA | Current measurement with switchable gain |
+| STM32H743 | USB control, digital I/O, fast transient capture (internal ADC, up to 3.2 MSPS) |
+| NI USB-6212 | Second control path, analog I/O, digital I/O |
+| Bench instruments | Oscilloscope, function generator, multimeter, power supply, SourceMeter over VISA |
 
-An external function generator and oscilloscope can be integrated when AC stimulus or waveform measurement exceeds the practical capabilities of the custom board. Available hardware paths depend on the specific experiment and device under test (DUT).
+The DAC chain can be driven by either the NI USB-6212 or the STM32, selected by a jumper.
 
-## Measurement workflows
+## Repository
 
-| Workflow | Scope | Status |
-| --- | --- | --- |
-| DC characterization | Transfer curves, gain, offset, linearity, output swing | Implemented |
-| DC PSRR and related op-amp tests | Supply sensitivity, common-mode range, input bias | Existing test routines |
-| Transient characterization | Step response, slew rate, overshoot, settling | Existing test routine |
-| Adaptive AC characterization | Gain, phase, −3 dB bandwidth, optimized frequency selection | Implemented |
-| Frequency-dependent PSRR | AC supply-disturbance characterization | Under development / validation |
-| Noise characterization | Noise capture and spectral-density analysis | Under development |
-| Integrated closed-loop sequence | Automatically choose later test settings using earlier results | Under development |
+```text
+firmware/test_station_fw/   STM32H743 firmware (STM32CubeIDE project)
+pcb/altium/                 Altium design files (motherboard and daughterboard)
+pcb/fabrication/            Gerber files
+python/
+  config.py                 NI device name, STM32 COM port, DAC version
+  hardware/                 Board drivers: DAC80508 (NI or STM32 path), ADS131A04, TIA,
+                            STM32 ADC and DIO, NI AI / AO / DIO / PFI
+  instruments/              Bench instrument library (scope, function generator, multimeter,
+                            power supply, SMU; Tektronix, Keysight, Rigol, Siglent, Keithley)
+  station_gui/              Station GUI, External Instruments window, Amplifier Bode window
+  MosTesting/               MOSFET transfer, output, and body-diode tests
+  OPATesting/               Op-amp DC, common-mode range, DC PSRR, input bias current, step response
+  Demos/                    MCP6002 Bode script, RC divider and RC ladder demos
+website/test-station/       Docusaurus website, deployed to GitHub Pages on every push to main
+```
 
-*Status describes the current capstone demonstration and may evolve as testing and validation continue. The presence of a measurement script does not by itself imply that every DUT or hardware configuration has been validated.*
+## Quick Start
 
-### Adaptive AC demonstration
+Install NI-DAQmx and a VISA library (NI-VISA, Keysight IO Libraries, or TekVISA), flash the firmware, and set `DEVICE` and `STM_COM_PORT` in `python/config.py`. Full steps are in [Software Setup](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/getting-started/software-setup).
 
-A demonstrated adaptive AC sweep used **38 physical measurements**, compared with **100** in a matched dense sweep. Acquisition time decreased from **43.75 s to 17.11 s**. The measured −3 dB bandwidths were **74.925 kHz** (dense) and **75.020 kHz** (adaptive), a **0.127%** difference in this experiment.
+```bash
+conda create -n test-station python=3.13
+conda activate test-station
+cd python
+pip install -r requirements.txt
 
-The adaptive measurement loop selects a frequency, measures the DUT response, updates the model, and selects the next frequency. This is a demonstrated adaptive sub-workflow; the broader sequential DC-to-AC-to-transient closed-loop system is a separate integration objective.
+# List the connected bench instruments and the driver each one gets
+python -m instruments
 
-See the [Adaptive AC Analysis documentation](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/automation/adaptive-ac) for methodology, figures, and the full comparison.
+# Start the Station GUI (add --sim to try it without hardware)
+cd station_gui
+python run_station_gui.py
+```
 
-## Repository and documentation
+Bench instruments from a script:
 
-This repository includes the test-station hardware and software foundation along with capstone-specific automation and documentation. Key locations include:
+```python
+import instruments as inst
 
-- `website/test-station/` — Docusaurus project website and documentation.
-- `firmware/test_station_fw/` — STM32 firmware project.
-- `python/` — Python instrument drivers, measurement routines, and analysis utilities.
-- Hardware design files and verification documentation — see the [PCB Design documentation](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/pcb/overview).
+afg = inst.connect("afg")
+scope = inst.connect("scope")
 
-For setup instructions, see the [Hardware Setup](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/getting-started/hardware-setup) and [Software Setup](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/getting-started/software-setup) pages.
+afg.sine(1e3, vpp=1.0)                # 1 kHz, 1 Vpp, output on
+print(scope.measure("pk2pk", 1))      # V
+t, v = scope.read_waveform(1)         # numpy arrays in s and V
+
+afg.all_off()
+```
+
+The same functions work for every supported brand. The supported models and the full API are in [External Instruments](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/instruments/instruments-overview).
+
+## Station GUI
+
+The Station GUI connects to the STM32 and the NI USB-6212, sets any DAC or NI AO output as a stimulus (DC, sine, square, triangle, ramp, or steps), plots every ADC, TIA, and NI channel live, and reads and writes the digital I/O. From the same window:
+
+- **External instruments** detects bench instruments and gives each one a tab, including a live scope view.
+- **Amplifier Bode** runs the adaptive Bode sweep on the station itself and draws every point live.
+
+See [Station GUI](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/gui/gui-overview). The scripted tests can also be run from the [Measurement Launcher](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/automation/measurement-launcher).
+
+## Status
+
+| Capability | Status |
+| --- | --- |
+| Test-station PCB, firmware, and Python drivers | Working |
+| MOSFET, op-amp DC, transient, and DC PSRR routines | Implemented |
+| Adaptive AC Bode sweep | Implemented and compared with a dense sweep |
+| Station GUI and Amplifier Bode window | Working on the bench |
+| Instrument library | Tektronix MDO3024 and AFG2021 used on the bench; other models written from the programmer manuals, not yet run on hardware |
+| Measurement Launcher GUI | Basic framework working |
+| Noise and AC PSRR workflows | In progress |
+| Integrated multi-test closed-loop sequence | In progress |
+
+## Documentation
+
+| Topic | Page |
+| --- | --- |
+| Project introduction | [Introduction](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/intro) |
+| Setup | [Hardware setup](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/getting-started/hardware-setup) · [Software setup](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/getting-started/software-setup) |
+| Board subsystems | [System overview](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/subsystems/subsystems-overview) |
+| Bench instruments | [External instruments](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/instruments/instruments-overview) |
+| GUIs | [Station GUI](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/gui/gui-overview) |
+| Test routines | [Automated test pipeline](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/automation/automation-overview) · [Measurements](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/measurements/measurements-overview) |
+| Adaptive testing | [Adaptive AC analysis](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/automation/adaptive-ac) |
+| PCB | [PCB overview](https://kaiyuank.github.io/Closed-Loop-Automated-Testing/docs/pcb-design/pcb-overview) |
 
 ## Relationship to the RCN Test Station
 
-**This capstone builds upon the [Automated Analog and Neuromorphic Integrated Circuits Test Station](https://aimlab-wustl.github.io/RCNteststation/), independently developed by Kaiyuan (Sam) Kang at AIMLAB, Washington University in St. Louis.** Sam developed the original platform’s hardware, firmware, measurement software, and documentation. The three-member capstone project builds on that existing work to develop integrated characterization workflows, measurement-driven test planning, and adaptive testing.
+This capstone builds on the [Automated Analog and Neuromorphic Integrated Circuits Test Station](https://aimlab-wustl.github.io/RCNteststation/) (RCN Test Station), independently developed by Kaiyuan (Sam) Kang at AIMLAB, Washington University in St. Louis. The hardware, firmware, and board drivers are shared between the two projects ([original repository](https://github.com/aimlab-wustl/RCNteststation)). The capstone adds the automated test pipeline, the bench-instrument library, the Station GUI and Measurement Launcher, and adaptive testing.
 
-- **Original platform:** https://aimlab-wustl.github.io/RCNteststation/
-- **Original source repository:** https://github.com/aimlab-wustl/RCNteststation
+The RCN Test Station is supported in part by NSF Research Coordination Network (NICE-RCN) award 2332166. This acknowledgment refers to the underlying research platform and does not imply separate NSF sponsorship of the capstone.
 
-The original RCN Test Station work has been supported in part by NSF Research Coordination Network award **2332166**. This acknowledgment refers to the underlying research platform and does not imply separate NSF sponsorship of the ESE 4970 capstone project.
+## Acknowledgements
 
-## Credits and acknowledgments
+We thank our advisor, Prof. Shantanu Chakrabartty, and the AIM Lab, Department of Electrical and Systems Engineering, Washington University in St. Louis.
 
-**Capstone team:** Sam Kang, Alson Yau, Simon He  
-**Faculty advisor:** Professor Shantanu Chakrabartty  
-**Institution:** Department of Electrical and Systems Engineering, Washington University in St. Louis  
-**Original RCN Test Station developer:** Kaiyuan (Sam) Kang
+## License
 
-The capstone builds on the RCN Test Station independently developed by Sam Kang. AIMLAB and the NSF Research Coordination Network are acknowledged for supporting the underlying research platform.
+Licensed under [Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](LICENSE). Reused RCN Test Station material keeps its original attribution, and source files carry the license header. Commercial use requires a separate license from the copyright holder.
 
-## License and usage
-
-Reused RCN Test Station material retains its original attribution and applicable license notices. The original project identifies its materials as licensed under **Creative Commons Attribution–NonCommercial 4.0 International (CC BY-NC 4.0)**. See the repository's `LICENSE` and individual source-file headers for applicable terms. This project is intended for research, education, and noncommercial development.
-
-**Safety note:** Verify DUT supply limits, current limits, wiring, and instrument configurations before running automated experiments. Not all measurement paths have the same voltage, current, noise, or bandwidth limits.
+**Safety:** check DUT supply limits, current limits, wiring, and instrument settings before running automated tests. The measurement paths have different voltage, current, noise, and bandwidth limits.

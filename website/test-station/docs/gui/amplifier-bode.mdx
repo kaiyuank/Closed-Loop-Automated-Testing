@@ -1,0 +1,81 @@
+---
+id: amplifier-bode
+title: Amplifier Bode
+sidebar_label: Amplifier Bode
+sidebar_position: 3
+---
+
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Amplifier Bode
+
+## Overview
+
+**Amplifier Bode…** in the main window runs the [adaptive AC sweep](../automation/adaptive-ac) on the test station itself. NI AO1 plays the sine, NI AI0 reads the amplifier output, and two DAC80508 channels set the bias and the trim, so no bench instrument is needed. The window uses the main window's STM32 and NI connections, so nothing is opened twice, and the sweep is drawn live point by point.
+
+<video controls muted playsInline preload="metadata" poster={useBaseUrl('/img/gui/bode_demo_poster.jpg')} style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-300)'}}>
+  <source src={useBaseUrl('/img/gui/bode_demo.mp4')} type="video/mp4" />
+</video>
+
+*Screen recording of an MCP6002 sweep (about 50 s): the points are added one at a time while the GP model, the −3 dB estimate, and the acquisition score update.*
+
+## Circuit
+
+The DUT is a non-inverting amplifier. The values below are from the run shown.
+
+| Part | Connection | Value |
+| --- | --- | --- |
+| R1 | IN− to trim DAC | 1 kΩ |
+| R2 | IN− to OUT | 100 kΩ |
+| Ra | NI AO to IN+ | 10 kΩ |
+| Rb | IN+ to bias DAC | 100 Ω |
+
+The nominal gain is G = 1 + R2/R1 = 101 (40.1 dB). Ra and Rb divide the 1 V peak AO sine to about 9.9 mV at IN+, so OUT is about 1 V peak in the passband. The bias DAC sets the operating point (2.5 V), and the trim DAC brings OUT back to the bias level. The window shows the expected gain and f−3dB from these values and warns if OUT would clip.
+
+## Sweep Stages
+
+| Stage | Points (run shown) | What it does |
+| --- | --- | --- |
+| Bias + trim | – | Sets the bias and trims OUT to the bias level |
+| DC transfer (optional) | – | Steps IN+ by ±40 mV to check the linear range |
+| Passband | 3 | 100, 200, 500 Hz; sets the passband gain G0 and the −3 dB target |
+| Coarse | 10 | Log-spaced from 1 kHz to 60 kHz |
+| Explore | 15 | Where the GP is most uncertain, weighted by the gain slope |
+| −3 dB focus | 10 | Around the −3 dB crossing |
+| Dense reference (optional) | 40 | Fixed log sweep, for comparison only |
+
+The default rule is **two-phase: explore, then −3 dB**. The GP is refit after every point:
+
+```text
+Explore:      u = argmax [ σn/max σn · (1 + λ·|dμn/du| / max) ]
+−3 dB focus:  u = argmax [ σn/max σn + γ·exp(−(μn − target)² / 2w²) ]
+
+Explore searches the whole sweep; the focus stage searches the −3 dB bracket.
+u = log10 f;  defaults λ = 1, γ = 1, w = 1 dB;  minimum spacing 0.012 decade
+```
+
+The other rules are the one-phase form from the poster (σ + λ·slope + γ·near −3 dB), σ + λ·closeness to −3 dB, and Ax / BoTorch as in the [Adaptive AC Analysis](../automation/adaptive-ac) script. Fields the chosen rule does not use are greyed out.
+
+## Live View
+
+![Amplifier Bode window after a finished sweep](/img/gui/bode_window.png)
+
+*Finished sweep: 38 points, f−3dB = 10.21 kHz (95 % interval 10.19–10.22 kHz).*
+
+- **Gain:** measured points by stage (passband grey, coarse blue, explore cyan, focus orange), the GP mean with its 95 % interval, the −3 dB target, the f−3dB estimate, and a single-pole fit.
+- **Phase:** with the fitted ADC delay removed.
+- **Acquisition:** the terms of the current rule, the score, the spots too close to an existing point, and the chosen frequency.
+- **Live estimates:** passband gain, f−3dB and its interval, single-pole fit, GBW, ADC delay, next frequency, and OUT at DC.
+- **Other tabs:** DC transfer, Points (points with a poor sine fit or touching a rail are flagged), and Log.
+
+**Run sweep** starts the sweep, **Stop** stops after the current point, **Bias + trim only** runs the first stage, and **Measure** measures one frequency. All settings are saved with the main window's settings.
+
+## Results
+
+At the end of a sweep, the window saves a CSV (summary, settings, and every point), the report figure, and a PNG of the live view to `results/station_gui/bode/`.
+
+![Saved Bode report](/img/gui/bode_report.png)
+
+*Saved report from another run: f−3dB = 10.85 kHz from 38 measurements. The bottom panel shows the order of the measurements: the −3 dB focus points (orange) come last and land on the crossing.*
+
+With `--sim`, a single-pole op-amp model replaces the NI measurement, so the window can be tried without hardware.

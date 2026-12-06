@@ -95,6 +95,29 @@ const sidebars = {
     },
     {
       type: 'category',
+      label: 'External Instruments',
+      collapsed: false,
+      items: [
+        'instruments/instruments-overview',
+        'instruments/oscilloscope',
+        'instruments/function-generator',
+        'instruments/multimeter',
+        'instruments/power-supply',
+        'instruments/sourcemeter',
+      ],
+    },
+    {
+      type: 'category',
+      label: 'Station GUI',
+      collapsed: false,
+      items: [
+        'gui/gui-overview',
+        'gui/external-instruments',
+        'gui/amplifier-bode',
+      ],
+    },
+    {
+      type: 'category',
       label: 'Measurements',
       collapsed: false,
       items: [

@@ -21,7 +21,7 @@
   <!-- External instruments -->
   <rect x="236" y="140" width="290" height="70" rx="6" fill="#ffffff" stroke="#626569" stroke-width="1.5"/>
   <text x="381" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#1f1f1f">External instruments</text>
-  <text x="381" y="191" text-anchor="middle" font-size="13" fill="#55585b">PyVISA / pySerial · scope, function generator</text>
+  <text x="381" y="191" text-anchor="middle" font-size="13" fill="#55585b">PyVISA · scope, AFG, DMM, PSU, SMU</text>
 
   <!-- DUT -->
   <rect x="596" y="80" width="148" height="70" rx="6" fill="#fbe9ec" stroke="#bb0d2e" stroke-width="1.5"/>

@@ -29,7 +29,7 @@ See the [System overview](../subsystems/subsystems-overview) for the signal path
 
 ## Bench instruments in the same script
 
-When a test needs more than the board offers, such as higher-frequency signal generation and capture, PyVISA / pySerial drivers add commercial oscilloscopes and function generators (for example, Tektronix) to the same script. Connected instruments are detected automatically and controlled through the same interface.
+When a test needs more than the board offers, such as higher-frequency signal generation and capture, the [instrument library](../instruments/instruments-overview) adds bench oscilloscopes, function generators, multimeters, power supplies, and SourceMeters to the same script. Connected instruments are detected automatically from their `*IDN?` reply, and each instrument type has the same functions for every supported brand (Tektronix, Keysight, Rigol, Siglent, Keithley).
 
 The AC and PSRR stimulus comes from an external function generator rather than the board. The test station provides precision DC outputs but not a swept AC source, and keeping a broadband source off the precision PCB avoids adding switching noise to the analog layout. The same control layer drives both conventional and adaptive frequency sweeps.
 
@@ -43,4 +43,4 @@ Each device driver exposes a small set of operations, such as *set a voltage*, *
 - a bench DMM or DAQ can check an on-board reading point by point, and
 - a new instrument can be added without rewriting the test routines.
 
-The routines built on this layer are described in [Automated Test Pipeline](./automation-overview), and the [Measurement Launcher GUI](./measurement-launcher) runs them without editing code.
+The routines built on this layer are described in [Automated Test Pipeline](./automation-overview), and the [Measurement Launcher GUI](./measurement-launcher) runs them without editing code. The [Station GUI](../gui/gui-overview) uses the same drivers to control the board and bench instruments by hand.

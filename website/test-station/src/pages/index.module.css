@@ -392,6 +392,32 @@
 .nextList { margin: 0.3rem 0 0; padding-left: 1.2rem; }
 .nextList li { line-height: 1.7; color: var(--ifm-color-emphasis-800); }
 
+/* GUI section and instrument tags */
+.guiGrid { margin: 1.4rem 0 1.4rem; }
+.cardShot {
+  width: 100%;
+  height: 170px;
+  margin-bottom: 0.4rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 0.6rem;
+  background: #f4f5f6;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cardShot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tagRow { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 1.1rem; }
+.tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  color: var(--ifm-color-emphasis-800);
+  background: var(--ifm-background-color);
+}
+
 @media (max-width: 1024px) {
   .heroGrid { grid-template-columns: 1fr; max-width: 850px; margin-inline: auto; }
   .heroFigure { max-width: 720px; width: 100%; }
