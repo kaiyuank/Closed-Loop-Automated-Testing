@@ -149,8 +149,7 @@ Every instrument also has `write()`, `query()`, `idn()`, `reset()`, `errors()`, 
 
 The Tektronix MDO3024 / AFG2021 and Keithley DAQ6510 / 2450 drivers use the commands of the
 station's working scripts (ESE_Scripts, hardware/tia.py). The other drivers were written from
-the programmer manuals and checked against simulated instruments, but have not been run on the
-real instruments yet. If one misbehaves, `inst.connect(...).errors()` and the manual's command
+the programmer manuals and have not been run on the real instruments yet. If one misbehaves, `inst.connect(...).errors()` and the manual's command
 list are the first things to check. Instruments of other brands are listed as "Other" and still
 work with `write()` / `query()`.
 

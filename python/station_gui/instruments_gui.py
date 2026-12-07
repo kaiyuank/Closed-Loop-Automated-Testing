@@ -83,7 +83,7 @@ class InstrumentsWindow:
     def __init__(self, app):
         self.app = app
         self.win = tk.Toplevel(app.root)
-        self.win.title("External instruments" + ("  [SIMULATION]" if app.sim else ""))
+        self.win.title("External instruments")
         self.win.geometry("1280x840")
         self.win.configure(background=sg.BG)
         self.win.protocol("WM_DELETE_WINDOW", self.hide)

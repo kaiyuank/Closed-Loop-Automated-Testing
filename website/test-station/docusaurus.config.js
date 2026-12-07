@@ -86,7 +86,7 @@ const config = {
         respectPrefersColorScheme: true,
       },
       navbar: {
-        title: 'Closed-Loop Testing',
+        title: 'Closed-Loop Automated Testing',
         items: [
           {
             type: 'docSidebar',

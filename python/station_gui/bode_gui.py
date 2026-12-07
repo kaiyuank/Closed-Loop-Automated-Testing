@@ -34,7 +34,6 @@ Runs bode_engine.BodeEngine in a thread. The NI DAQ and the DAC80508 are reached
 main window's device threads (StationBackend.run_on), so nothing is opened twice:
   - NI AO plays the sine, NI AI reads OUT (needs the NI DAQ connected in the main window)
   - bias and trim DACs are written through the DAC controller chosen in the main window
-In simulation (--sim) a single-pole op-amp model replaces the NI measurement.
 """
 
 import os
@@ -80,7 +79,7 @@ class BodeWindow:
     def __init__(self, app):
         self.app = app
         self.win = tk.Toplevel(app.root)
-        self.win.title("Amplifier Bode — adaptive sweep" + ("  [SIMULATION]" if app.sim else ""))
+        self.win.title("Amplifier Bode — adaptive sweep")
         self.win.geometry("1520x930")
         self.win.configure(background=sg.BG)
         self.win.protocol("WM_DELETE_WINDOW", self.hide)
@@ -415,8 +414,7 @@ class BodeWindow:
             self.info.set("(check the resistor values)")
         ctrl = self.app.backend.dac_controller
         self.ctrl_lbl.set(f"DAC80508 written through {ctrl} (set in the main window). "
-                          + ("Simulation: an op-amp model replaces the NI measurement." if self.app.sim else
-                             "Needs the NI DAQ" + (" and the STM32" if ctrl == "STM32" else "") + " connected."))
+                          + "Needs the NI DAQ" + (" and the STM32" if ctrl == "STM32" else "") + " connected.")
         if "refiner" in self.v and "lam" in self.v:
             refiner = next((k for k, t in be.REFINERS.items() if t == self.v["refiner"].get()), "two_phase")
             g = lambda k: self.v[k].get() if k in self.v else "?"      # noqa: E731
@@ -456,13 +454,12 @@ class BodeWindow:
             return
         app, b = self.app, self.app.backend
         dac_dev = "STM32" if b.dac_controller == "STM32" else "NI"
-        if not app.sim:
-            need = ["NI"] + (["STM32"] if dac_dev == "STM32" else [])
-            missing = [d for d in need if not b.connected(d)]
-            if missing:
-                messagebox.showerror("Bode", "Connect " + " and ".join(missing) + " in the main window first.",
-                                     parent=self.win)
-                return
+        need = ["NI"] + (["STM32"] if dac_dev == "STM32" else [])
+        missing = [d for d in need if not b.connected(d)]
+        if missing:
+            messagebox.showerror("Bode", "Connect " + " and ".join(missing) + " in the main window first.",
+                                 parent=self.win)
+            return
         if b.acquiring.is_set():
             if not messagebox.askyesno("Bode", "The main window is acquiring, which uses the same NI DAQ.\n"
                                        "Stop the acquisition and run the Bode measurement?", parent=self.win):
@@ -482,9 +479,6 @@ class BodeWindow:
             return b.run_on("NI", lambda w: fn(w.dev))
 
         def set_dac(chip, ch, v):
-            if app.sim and not b.connected(dac_dev):
-                return
-
             def job(w):
                 with bk.quiet():
                     if dac_dev == "STM32":
@@ -497,7 +491,7 @@ class BodeWindow:
                     raise RuntimeError(f"DAC {chip}_{ch}: write of {v:.4f} V rejected")
             b.run_on(dac_dev, job)
 
-        bench = be.SimBench(cfg) if app.sim else be.NIBench(cfg, run_ni)
+        bench = be.NIBench(cfg, run_ni)
         if mode == "sweep":
             self._reset_state()
             self.run_cfg = cfg
@@ -653,7 +647,7 @@ class BodeWindow:
 
     def _save(self, base):
         be.save_csv(self.rows, self.summary, self.run_cfg, base + ".csv")
-        be.save_plot(self.rows, self.dense, self.dc_rows, self.summary, self.run_cfg, base + ".png", self.app.sim)
+        be.save_plot(self.rows, self.dense, self.dc_rows, self.summary, self.run_cfg, base + ".png")
         self.fig.savefig(base + "_live.png", dpi=130, facecolor="white")
         self._log(f"Saved {base}.csv, .png (report) and _live.png (this view)")
         self.app.log(f"[Bode] results saved: {base}.csv / .png")

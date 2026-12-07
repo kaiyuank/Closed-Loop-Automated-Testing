@@ -20,8 +20,7 @@ window.
 
 ```bash
 cd python/station_gui
-python run_station_gui.py              # real hardware
-python run_station_gui.py --sim        # simulated STM32 and NI DAQ
+python run_station_gui.py
 ```
 
 ## Main Window

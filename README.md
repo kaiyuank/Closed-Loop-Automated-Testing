@@ -1,4 +1,4 @@
-# Closed-Loop Automated Testing for Analog ICs
+# Automated and Closed-Loop Testing Platform for Analog ICs
 
 **ESE 4970 Capstone Design · Fall 2026**  
 **Washington University in St. Louis**
@@ -74,7 +74,7 @@ pip install -r requirements.txt
 # List the connected bench instruments and the driver each one gets
 python -m instruments
 
-# Start the Station GUI (add --sim to try it without hardware)
+# Start the Station GUI
 cd station_gui
 python run_station_gui.py
 ```

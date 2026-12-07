@@ -37,8 +37,7 @@ Acquisition: ADS131A04 (2 chips x 4 ch), STM32 ADC (PA1-PA4), NI AI (ai0-ai7,
 Digital I/O: STM32 PD pins and NI port0 lines.
 Live plot, save plot (PNG/PDF/SVG), save data (CSV).
 
-Run with:  python run_station_gui.py          (real hardware)
-           python run_station_gui.py --sim    (simulated hardware)
+Run with:  python run_station_gui.py
 """
 
 import csv
@@ -704,9 +703,8 @@ class DIOPanel(ttk.Frame):
 # ════════════════════════════════════════════════════════════════
 
 class StationApp:
-    def __init__(self, root, sim=False, ni_missing=False, settings_file=SETTINGS_FILE,
-                 title="Test Station Control"):
-        self.root, self.sim, self.ni_missing = root, sim, ni_missing
+    def __init__(self, root, settings_file=SETTINGS_FILE, title="Test Station Control"):
+        self.root = root
         self.settings_file = settings_file
         self.title = title
         saved = self._load_settings()
@@ -728,7 +726,7 @@ class StationApp:
         self.dev_status = {"STM32": "disconnected", "NI": "disconnected"}
         self.dev_stats = {"STM32": "", "NI": ""}
 
-        root.title(title + ("  [SIMULATION]" if sim else ""))
+        root.title(title)
         root.geometry("1440x900")
         root.minsize(1150, 720)
         self._style()
@@ -742,9 +740,7 @@ class StationApp:
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         root.after(50, self._pump)
         root.after(PLOT_REFRESH_MS, self._refresh)
-        self.log("Ready." + (" Simulated hardware: nothing real is connected." if sim else ""))
-        if ni_missing:
-            self.log("nidaqmx is not installed: NI controls are disabled (pip install nidaqmx).", "error")
+        self.log("Ready.")
 
     # ── look ────────────────────────────────────────────────────
     def _style(self):
@@ -789,8 +785,7 @@ class StationApp:
         titles.pack(side="left")
         ttk.Label(titles, text=self.title, style="Title.TLabel").pack(anchor="w")
         ttk.Label(titles, style="Subtitle.TLabel",
-                  text="DAC80508 x5 · ADS131A04 x2 · STM32 ADC/DIO · NI USB-6212"
-                       + ("   ·   SIMULATED HARDWARE" if self.sim else "")).pack(anchor="w")
+                  text="DAC80508 x5 · ADS131A04 x2 · STM32 ADC/DIO · NI USB-6212").pack(anchor="w")
 
         conn = ttk.Frame(head, style="App.TFrame")
         conn.pack(side="right")
@@ -816,8 +811,6 @@ class StationApp:
         self.ni_btn.grid(row=0, column=6, padx=4)
         self.ni_dot = tk.Label(conn, text="●", fg="#9aa7b2", bg=BG, font=(FONT, 12))
         self.ni_dot.grid(row=0, column=7)
-        if self.ni_missing:
-            self.ni_btn.configure(state="disabled")
 
         # toolbar: run / save
         bar = ttk.Frame(root, style="App.TFrame", padding=(14, 2, 14, 8))
@@ -1040,10 +1033,6 @@ class StationApp:
         new, old = self.dac_ctrl.get(), self.backend.dac_controller
         if new == old:
             return
-        if new == "NI DAQ" and self.ni_missing:
-            messagebox.showinfo("DAC80508 controller", "nidaqmx is not installed.")
-            self.dac_ctrl.set(old)
-            return
         dac_blocks = [b for b in self.blocks.values() if b.ch.kind in ("stm_dac", "ni_dac") and not b.removing]
         jumper = "NI" if new == "NI DAQ" else "STM"
         if dac_blocks and not messagebox.askokcancel(
@@ -1068,9 +1057,6 @@ class StationApp:
 
     def _add_clicked(self):
         if self.add_src.get() == "NI AO":
-            if self.ni_missing:
-                messagebox.showinfo("NI AO", "nidaqmx is not installed.")
-                return
             self._add_block("ni_ao", int(self.add_ch.get()), None)
         else:
             self._add_block("dac", int(self.add_chip.get()), int(self.add_ch.get()))
@@ -1477,7 +1463,7 @@ class StationApp:
         self.root.destroy()
 
 
-def main(sim=False, ni_missing=False):
+def main():
     root = tk.Tk()
-    StationApp(root, sim=sim, ni_missing=ni_missing)
+    StationApp(root)
     root.mainloop()

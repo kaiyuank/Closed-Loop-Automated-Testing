@@ -30,11 +30,9 @@
 #
 """Launch the test station control GUI.
 
-    python run_station_gui.py          real hardware (STM32 USB + NI USB-6212)
-    python run_station_gui.py --sim    simulated hardware, to try the GUI anywhere
+    python run_station_gui.py
 """
 
-import argparse
 import os
 import sys
 
@@ -43,29 +41,13 @@ sys.path.insert(0, HERE)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Test station control GUI")
-    ap.add_argument("--sim", action="store_true", help="use simulated STM32 + NI hardware")
-    args = ap.parse_args()
-
-    ni_missing = False
-    if args.sim:
-        import sim_hardware
-        import sim_instruments
-        sim_instruments.install(sim_hardware.install())
-    else:
-        try:
-            import nidaqmx  # noqa: F401
-        except ImportError:
-            import sim_hardware
-            sim_hardware.install_ni_missing()       # hardware/__init__.py imports nidaqmx
-            ni_missing = True
-        try:
-            import serial  # noqa: F401
-        except ImportError:
-            print("pyserial is not installed (pip install pyserial): STM32 connect will fail.")
-
+    try:
+        import nidaqmx  # noqa: F401
+        import serial  # noqa: F401
+    except ImportError as exc:
+        sys.exit(f"{exc.name} is not installed: pip install -r requirements.txt")
     from station_gui import main as gui_main
-    gui_main(sim=args.sim, ni_missing=ni_missing)
+    gui_main()
 
 
 if __name__ == "__main__":

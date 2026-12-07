@@ -31,7 +31,6 @@
 """MCP6002 Bode plot with the test station + NI USB-6212, with adaptive (BO) refinement.
 
     python mcp6002_bode.py            run on the bench
-    python mcp6002_bode.py --sim      simulated amplifier (no hardware)
     python mcp6002_bode.py --dc       also sweep the DC transfer curve (rail-to-rail)
     python mcp6002_bode.py --dense    also run a 40-point dense sweep for comparison
 
@@ -233,74 +232,19 @@ class NIBench:
         return analyze_two(f, np.arange(n_fit) / fs_ai, d[0], d[1], 1.0 / conv)
 
 
-class SimBench:
-    """Single-pole MCP6002 model (GBW 1.05 MHz, 3 mV offset, resistor tolerances, AI noise,
-    DAC zero-order hold and a 0.4 us ADC delay in single-channel mode)."""
-
-    def __init__(self):
-        self.g = (1 + R2 * 1.004 / (R1 * 0.997))
-        self.fp = 1.05e6 / self.g
-        self.vos, self.trim = 3e-3, 0.0
-        self.dac11 = V_BIAS
-        self.delay = 0.4e-6
-        self.rng = np.random.default_rng(1)
-
-    def h(self, f):
-        return self.g / ((1 + 1j * f / self.fp) * (1 + 1j * f / 4e6))
-
-    def out_dc(self, vplus):
-        # OUT = (V+ + Vos)(1+k) - V_R1 k with V_R1 = bias + trim; rail-to-rail 0.02..4.98 V
-        k = self.g - 1
-        return float(np.clip((vplus + self.vos) * self.g - (V_BIAS + self.trim) * k, 0.02, 4.98))
-
-    def idle(self):
-        pass
-
-    def read_dc(self, seconds=0.1):
-        vplus = V_BIAS * DIVIDER + self.dac11 * (1 - DIVIDER)
-        return (None if AI_IN is None else V_BIAS), self.out_dc(vplus) + self.rng.normal(0, 2e-4)
-
-    def measure(self, f_req):
-        fs, m, n_ao = plan(f_req)
-        f = m * fs / n_ao
-        dc = self.out_dc(V_BIAS)
-        time.sleep(0.05)
-        if AI_IN is None:
-            n_skip, n_fit = capture_len(f, fs)
-            k = np.arange(n_skip, n_skip + n_fit)
-            hz = np.sinc(f / fs) * np.exp(-1j * np.pi * f / fs) * self.h(f) * DIVIDER * AO_AMPLITUDE
-            x = dc + abs(hz) * np.sin(2 * np.pi * f * (k / fs + self.delay) + np.angle(hz))
-            return analyze_single(f, k, x + self.rng.normal(0, 3e-4, n_fit), fs)
-        fs_ai = min(200e3, max(2e3, f * 100))
-        _, n_fit = capture_len(f, fs_ai)
-        t = np.arange(n_fit) / fs_ai
-        th, h = self.rng.uniform(0, 2 * np.pi), self.h(f)
-        x_in = V_BIAS + AO_AMPLITUDE * np.sin(2 * np.pi * f * t + th) + self.rng.normal(0, 3e-4, n_fit)
-        x_out = (dc + AO_AMPLITUDE * DIVIDER * abs(h) * np.sin(2 * np.pi * f * (t + 1 / CONV_RATE) + th + np.angle(h))
-                 + self.rng.normal(0, 3e-4, n_fit))
-        return analyze_two(f, t, x_in, x_out, 1 / CONV_RATE)
-
-
 # ════════════════════════════════════════════════════════════════
 # Station bias (DAC80508 over the STM32)
 # ════════════════════════════════════════════════════════════════
 
 class StationBias:
-    def __init__(self, sim, bench):
-        self.sim, self.bench = sim, bench
-        if not sim:
-            from hardware.stm_dac80508 import initialize, set_voltage
-            self.set_voltage = set_voltage
-            initialize()
+    def __init__(self, bench):
+        from hardware.stm_dac80508 import initialize, set_voltage
+        self.bench = bench
+        self.set_voltage = set_voltage
+        initialize()
 
     def set(self, dac, v):
-        if self.sim:
-            if dac == BIAS_DAC:
-                self.bench.dac11 = v
-            elif dac == TRIM_DAC:
-                self.bench.trim = v - V_BIAS
-        else:
-            self.set_voltage(dac[0], dac[1], v)
+        self.set_voltage(dac[0], dac[1], v)
 
     def setup(self):
         self.set(BIAS_DAC, V_BIAS)
@@ -470,10 +414,9 @@ def remove_delay(rows, tau):
 
 
 def run(args):
-    sim = args.sim
-    bench = SimBench() if sim else NIBench()
+    bench = NIBench()
     print("Stage 0: bias from the station DACs")
-    bias = StationBias(sim, bench)
+    bias = StationBias(bench)
     bias.setup()
     dc_rows = None
     if args.dc:
@@ -548,7 +491,7 @@ def run(args):
     return rows, dense, dc_rows, (grid, mean, sd, f3), summary
 
 
-def plot(rows, dense, dc_rows, post, s, path, sim):
+def plot(rows, dense, dc_rows, post, s, path):
     import matplotlib
     if not os.environ.get("DISPLAY") and sys.platform.startswith("linux"):
         matplotlib.use("Agg")
@@ -591,8 +534,7 @@ def plot(rows, dense, dc_rows, post, s, path, sim):
     axp.set_ylabel("Phase (deg)")
     axp.axhline(-45, color="#999999", lw=0.8, ls="--")
     axg.legend(loc="lower left", fontsize=8, ncol=2)
-    title = (f"MCP6002 non-inverting, G = 1 + R2/R1 = {G_NOMINAL:.0f}"
-             f"{'  [simulated]' if sim else ''}\n"
+    title = (f"MCP6002 non-inverting, G = 1 + R2/R1 = {G_NOMINAL:.0f}\n"
              f"f-3dB = {s['f3db_hz'] / 1e3:.2f} kHz (95% {s['f3db_lo'] / 1e3:.2f}-{s['f3db_hi'] / 1e3:.2f} kHz) from "
              f"{s['n']} measurements ({s['refiner']}),  GBW = {s['gbw_hz'] / 1e6:.2f} MHz"
              + (f"\nAO{AO_CH} drive, OUT on ai{AI_OUT} only; phase: {s['delay_us']:.2f} us ADC offset removed"
@@ -642,7 +584,6 @@ def save_csv(rows, s, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sim", action="store_true", help="simulated amplifier, no hardware")
     ap.add_argument("--dc", action="store_true", help="also sweep the DC transfer curve")
     ap.add_argument("--dense", action="store_true", help="also run a dense reference sweep")
     ap.add_argument("--refiner", choices=("auto", "ax", "gp"), default="auto",
@@ -653,7 +594,7 @@ def main():
     rows, dense, dc_rows, post, s = run(args)
     base = os.path.join(RESULTS, f"mcp6002_bode_{stamp}")
     save_csv(rows, s, base + ".csv")
-    plot(rows, dense, dc_rows, post, s, base + ".png", args.sim)
+    plot(rows, dense, dc_rows, post, s, base + ".png")
 
 
 if __name__ == "__main__":

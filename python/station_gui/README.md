@@ -6,13 +6,11 @@ This is a Tkinter control panel for every stimulus and acquisition channel on th
 
 ```powershell
 cd python\station_gui
-python run_station_gui.py          # control GUI, real hardware
-python run_station_gui.py --sim    # same, simulated STM32 + NI (no hardware needed)
+python run_station_gui.py          # control GUI
 python rc_ladder_live.py           # RC ladder demo (the GUI, preset for the ladder)
-python rc_ladder_live.py --sim
 ```
 
-It needs the packages already in `requirements.txt`: numpy, scipy, matplotlib, pyserial and nidaqmx, plus pyvisa (and a VISA library) for the external instruments. If `nidaqmx` is missing, the NI controls are disabled and the STM32 side still works.
+It needs the packages already in `requirements.txt`: numpy, scipy, matplotlib, pyserial and nidaqmx, plus pyvisa (and a VISA library) for the external instruments.
 
 Close any other script that uses the STM32 port (COM4) first. Only one program can hold the port at a time.
 
@@ -84,8 +82,6 @@ The GP fits its noise level from the data (down to about 0.0005 dB). With the ol
 
 **Results:** at the end of a sweep the window saves a CSV (summary, settings and every point), the report PNG (the same figure as the script) and a PNG of the live view to `results/station_gui/bode/`.
 
-With `--sim`, a single-pole op-amp model (GBW 1.05 MHz) replaces the NI measurement, and the DAC writes still go to the simulated board.
-
 ## RC ladder demo (`rc_ladder_live.py`)
 
 This opens the same GUI with the ladder set up: DAC 1_1 → R1 → A → R2 → B → R4 ← DAC 1_3, C_A at A, and C_B ∥ R3 at B. It reads ADS chip 1 CH1 = DAC 1_1, CH2 = A, CH3 = B and CH4 = DAC 1_3. It adds an **RC ladder** tab with:
@@ -107,7 +103,7 @@ Everything stays live. You can drag the V1/V2 sliders, put a DAC on a sine, chan
 
 ## Files
 
-* `run_station_gui.py`: entry point (`--sim`)
+* `run_station_gui.py`: entry point
 * `station_gui.py`: window, stimulus blocks, acquisition / DIO tabs, plot, saving. Pin lists and defaults are at the top of the file.
 * `backend.py`: two worker threads (`run_on()` lets other windows run a job in a device thread). `STMWorker` owns the STM32 port (DAC via STM32, ADS131A04, TIA, STM32 ADC and DIO). `NIWorker` owns the USB-6212 (AI, AO, DIO, and DAC via NI).
 * `waveforms.py`: DC, Sine, Square, Triangle, Ramp and Steps
@@ -116,6 +112,4 @@ Everything stays live. You can drag the V1/V2 sliders, put a DAC on a sine, chan
 * `instruments_gui.py`: the External instruments window and its tabs
 * `bode_engine.py`: the Bode measurement (from `mcp6002_bode.py`), the GP, the acquisition rules and the report figure. No Tk, so it can also be used from a script.
 * `bode_gui.py`: the Amplifier Bode window
-* `sim_hardware.py`: an emulated STM32 firmware and NI DAQ. It decodes the NI bit-banged SPI, emulates the TIA gain, and models the RC ladder.
-* `sim_instruments.py`: for `--sim`, loads the instrument simulator if the development folder `instruments_dev/` is present; it is not shipped, so `--sim` then simulates the station only.
 * `*_settings.json`: created on close (ports, controller, channels, names, blocks). A restored block starts at DC 0 V until you press Set or Apply.

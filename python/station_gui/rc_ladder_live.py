@@ -30,8 +30,7 @@
 #
 """RC ladder live demo, built on the station GUI.
 
-    python rc_ladder_live.py          real hardware
-    python rc_ladder_live.py --sim    simulated hardware
+    python rc_ladder_live.py
 
 Circuit (same board wiring as rc_ladder2_demo.py):
 
@@ -57,7 +56,6 @@ Everything else stays live: move the DAC sliders, switch a DAC to a waveform,
 change OSR or the sample rate, and watch the nodes and the model follow.
 """
 
-import argparse
 import math
 import os
 import sys
@@ -555,26 +553,10 @@ class LadderTab:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="RC ladder live demo on the station GUI")
-    ap.add_argument("--sim", action="store_true", help="use simulated hardware")
-    args = ap.parse_args()
-    ni_missing = False
-    if args.sim:
-        import sim_hardware
-        import sim_instruments
-        sim_instruments.install(sim_hardware.install())
-    else:
-        try:
-            import nidaqmx  # noqa: F401
-        except ImportError:
-            import sim_hardware
-            sim_hardware.install_ni_missing()
-            ni_missing = True
     import tkinter as tk
     import station_gui as sg
     root = tk.Tk()
-    app = sg.StationApp(root, sim=args.sim, ni_missing=ni_missing, settings_file=SETTINGS,
-                        title="RC Ladder Live Demo")
+    app = sg.StationApp(root, settings_file=SETTINGS, title="RC Ladder Live Demo")
     LadderTab(app)
     root.mainloop()
 

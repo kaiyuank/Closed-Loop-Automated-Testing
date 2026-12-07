@@ -216,7 +216,6 @@ class NIBench:
     """NI USB-6212: ao_ch plays the sine; ai_out reads OUT (and ai_in the input, if set).
     Every call runs through run_ni(fn), which hands fn the device name."""
 
-    sim = False
 
     def __init__(self, cfg, run_ni):
         self.cfg, self.run_ni = cfg, run_ni
@@ -295,58 +294,6 @@ class NIBench:
                 ao.stop()
             return analyze_two(c, f, np.arange(n_fit) / fs_ai, d[0], d[1], 1.0 / conv)
         return self.run_ni(job)
-
-
-class SimBench:
-    """Single-pole op-amp model (GBW 1.05 MHz, 3 mV offset, resistor tolerances, AI noise,
-    DAC zero-order hold and a 0.4 us ADC delay in single-channel mode)."""
-
-    sim = True
-
-    def __init__(self, cfg, gbw=1.05e6):
-        self.cfg = cfg
-        self.g = 1 + cfg.r2 * 1.004 / (cfg.r1 * 0.997)
-        self.fp = gbw / self.g
-        self.vos, self.trim = 3e-3, 0.0
-        self.dac_bias = cfg.v_bias
-        self.delay = 0.4e-6
-        self.rng = np.random.default_rng(1)
-
-    def h(self, f):
-        return self.g / ((1 + 1j * f / self.fp) * (1 + 1j * f / 4e6))
-
-    def out_dc(self, vplus):
-        k = self.g - 1
-        return float(np.clip((vplus + self.vos) * self.g - (self.cfg.v_bias + self.trim) * k, 0.02, 4.98))
-
-    def idle(self):
-        pass
-
-    def read_dc(self, seconds=0.1):
-        c = self.cfg
-        vplus = c.v_bias * c.divider + self.dac_bias * (1 - c.divider)
-        return (None if c.single else c.v_bias), self.out_dc(vplus) + self.rng.normal(0, 2e-4)
-
-    def measure(self, f_req):
-        c = self.cfg
-        fs, m, n_ao = plan(f_req)
-        f = m * fs / n_ao
-        dc = self.out_dc(c.v_bias)
-        time.sleep(0.05)
-        if c.single:
-            n_skip, n_fit = capture_len(f, fs)
-            k = np.arange(n_skip, n_skip + n_fit)
-            hz = np.sinc(f / fs) * np.exp(-1j * np.pi * f / fs) * self.h(f) * c.divider * c.ao_amplitude
-            x = dc + abs(hz) * np.sin(2 * np.pi * f * (k / fs + self.delay) + np.angle(hz))
-            return analyze_single(c, f, k, x + self.rng.normal(0, 3e-4, n_fit), fs)
-        fs_ai = min(200e3, max(2e3, f * 100))
-        _, n_fit = capture_len(f, fs_ai)
-        t = np.arange(n_fit) / fs_ai
-        th, h = self.rng.uniform(0, 2 * np.pi), self.h(f)
-        x_in = c.v_bias + c.ao_amplitude * np.sin(2 * np.pi * f * t + th) + self.rng.normal(0, 3e-4, n_fit)
-        x_out = (dc + c.ao_amplitude * c.divider * abs(h) * np.sin(2 * np.pi * f * (t + 1 / c.conv_rate) + th
-                                                                    + np.angle(h)) + self.rng.normal(0, 3e-4, n_fit))
-        return analyze_two(c, f, t, x_in, x_out, 1 / c.conv_rate)
 
 
 # ════════════════════════════════════════════════════════════════
@@ -534,11 +481,6 @@ class BodeEngine(threading.Thread):
 
     def set_dac(self, dac, v):
         self.set_dac_hw(dac[0], dac[1], float(v))
-        if self.bench.sim:
-            if dac == tuple(self.cfg.bias_dac):
-                self.bench.dac_bias = v
-            elif dac == self.cfg.trim:
-                self.bench.trim = v - self.cfg.v_bias
 
     # ── stage 0 ─────────────────────────────────────────────────
     def bias_setup(self):
@@ -777,7 +719,7 @@ def save_csv(rows, summary, cfg, path):
         w.writerows(rows)
 
 
-def save_plot(rows, dense, dc_rows, summary, cfg, path, sim=False):
+def save_plot(rows, dense, dc_rows, summary, cfg, path):
     """The same report figure as mcp6002_bode.py, drawn without pyplot (safe from any thread)."""
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
@@ -829,7 +771,7 @@ def save_plot(rows, dense, dc_rows, summary, cfg, path, sim=False):
     axg.legend(loc="lower left", fontsize=8, ncol=2)
     f3txt = (f"f-3dB = {s['f3db_hz'] / 1e3:.2f} kHz (95% {s['f3db_lo'] / 1e3:.2f}-{s['f3db_hi'] / 1e3:.2f} kHz)"
              if has_f3 else "f-3dB: no crossing found")
-    title = (f"{cfg.dut} non-inverting, G = 1 + R2/R1 = {cfg.g_nominal:.0f}{'  [simulated]' if sim else ''}\n"
+    title = (f"{cfg.dut} non-inverting, G = 1 + R2/R1 = {cfg.g_nominal:.0f}\n"
              f"{f3txt} from {s['n']} measurements ({s['refiner']}),  GBW = {s['gbw_hz'] / 1e6:.2f} MHz"
              + (f"\nAO{cfg.ao_ch} drive, OUT on ai{cfg.ai_out} only; phase: {s['delay_us']:.2f} us ADC offset removed"
                 if cfg.single else f"\nAO{cfg.ao_ch} drive, input on ai{cfg.ai_in}, OUT on ai{cfg.ai_out}"))
