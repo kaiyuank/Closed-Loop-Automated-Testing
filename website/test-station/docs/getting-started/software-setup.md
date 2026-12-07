@@ -41,6 +41,7 @@ The STM32 firmware is located in the repository:
 The expected USB identifiers are VID `0483` and PID `5740`. If the COM
 port does not appear, check the USB cable, driver installation, and the
 D+/D− connections on the board.
+
 ---
 
 ## 2. Python Environment
