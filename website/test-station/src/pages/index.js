@@ -173,7 +173,7 @@ export default function Home() {
                 <h1 className={styles.heroTitle}>
                   <span className={styles.heroTitleMain}>
                     Automated and Closed-Loop Testing
-                  </span>
+                  </span>{' '}
                   <span className={styles.heroTitleSub}>Platform for Analog ICs</span>
                 </h1>
                 <p className={styles.heroDescription}>

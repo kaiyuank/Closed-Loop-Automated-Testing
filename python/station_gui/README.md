@@ -43,7 +43,7 @@ Press **External instruments…** in the toolbar. The first time, it scans every
 * **Safety:** *All outputs 0 V* also turns the AFG outputs off, and closing the GUI asks whether to do the same. Applying new AFG settings does not change the output on/off state.
 * **Connections:** instruments stay connected when the window is closed. *Disconnect all* (or double-clicking a row) releases them for other scripts. Each instrument runs in its own thread.
 * **VISA library:** the system VISA (NI-VISA or TekVISA) is used if present; otherwise pyvisa-py (`pip install pyvisa-py pyusb`; USB then also needs libusb). A Keithley meter in the TSP command set is reported; switch it to SCPI first.
-* **Commands:** each brand's commands are in `python/instruments/` (one file per brand); the Tektronix MDO3024 / AFG2021 and DAQ6510 commands follow `ESE_Scripts` and the DAQ6510 scripts in this folder. The record-length list and the measurement list come from the connected scope's driver.
+* **Commands:** each brand's commands are in `python/instruments/` (one file per brand). The record-length list and the measurement list come from the connected scope's driver.
 
 ## Amplifier Bode (adaptive sweep, `bode_gui.py`)
 
@@ -62,7 +62,7 @@ Press **Amplifier Bode…** in the toolbar. This is `mcp6002_bode.py` (the versi
     * Defaults: 5 + 5 points, λ = 1, γ = 1, w = 1 dB.
   * **Poster + −3 dB (one phase):** all three terms at once, σ + λ·|slope| + γ·near −3 dB. γ = 0 is the formula on the poster.
   * **σ + λ·closeness to −3 dB:** the built-in GP rule of `mcp6002_bode.py`.
-  * **Ax / BoTorch:** as in `adaptivesweep.py`.
+  * **Ax / BoTorch:** Ax minimises (gain − target)² over log f, as in the capstone adaptive AC sweep.
 
   The other settings are λ, γ, w, the minimum spacing (0.012 decades), and the point counts and range for each rule. Fields the chosen rule doesn't use are greyed out.
 

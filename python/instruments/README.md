@@ -147,10 +147,10 @@ Every instrument also has `write()`, `query()`, `idn()`, `reset()`, `errors()`, 
 | Keithley | | | DMM6500, DAQ6510, DMM7510, 2000, 2001, 2010, 2100, 2110 | 2220, 2230, 2231A | 2450, 2460, 2461, 2470, 2400 series |
 | Fluke | | | 8845A, 8846A | | |
 
-The Tektronix MDO3024 / AFG2021 and Keithley DAQ6510 / 2450 drivers use the commands of the
-station's working scripts (ESE_Scripts, hardware/tia.py). The other drivers were written from
-the programmer manuals and have not been run on the real instruments yet. If one misbehaves, `inst.connect(...).errors()` and the manual's command
-list are the first things to check. Instruments of other brands are listed as "Other" and still
+The Tektronix MDO3024 / AFG2021 drivers are used on the bench, and the Keithley DAQ6510 / 2450
+drivers use the commands of the station's working scripts. The other drivers were written from
+the programmer manuals and have not been run on the real instruments yet. If one misbehaves,
+`inst.connect(...).errors()` and the manual's command list are the first things to check. Instruments of other brands are listed as "Other" and still
 work with `write()` / `query()`.
 
 ## Adding a model or brand

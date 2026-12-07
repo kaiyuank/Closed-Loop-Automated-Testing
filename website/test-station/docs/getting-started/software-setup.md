@@ -19,7 +19,7 @@ sidebar_position: 2
 
 The STM32 firmware is located in the repository:
 
-[firmware/test_station_fw](https://github.com/aimlab-wustl/RCNteststation/tree/main/firmware/test_station_fw)
+[firmware/test_station_fw](https://github.com/kaiyuank/Closed-Loop-Automated-Testing/tree/main/firmware/test_station_fw)
 
 ### Flashing Firmware
 
@@ -49,7 +49,7 @@ All Python control scripts run in the `test-station` conda environment.
 
 The Python control scripts are located in the repository:
 
-[python](https://github.com/aimlab-wustl/RCNteststation/tree/main/python)
+[python](https://github.com/kaiyuank/Closed-Loop-Automated-Testing/tree/main/python)
 
 ### Quick Setup
 

@@ -63,7 +63,7 @@ FORMULA = {
                  "4b −3 dB focus:  argmax [ σn/max σn + γ·exp(−(μn − target)²/2w²) ]",
     "poster": "next u = argmax [ σn/max σn  +  λ·|dμn/du| / max  +  γ·exp(−(μn − target)² / 2w²) ]     u = log10 f",
     "target": "next u = argmax [ σn(u)/max σn  +  λ·exp(−(μn(u) − target)² / 2 dB²) ]",
-    "ax": "Ax / BoTorch: minimise (gain − target)²  (as in adaptivesweep.py)",
+    "ax": "Ax / BoTorch: minimise (gain − target)²",
 }
 
 

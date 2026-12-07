@@ -1,7 +1,7 @@
-# Automated and Closed-Loop Testing Platform for Analog ICs
+# Closed-Loop Automated Testing
 
-**ESE 4970 Capstone Design · Fall 2026**  
-**Washington University in St. Louis**
+Automated and Closed-Loop Testing Platform for Analog ICs  
+ESE 4970 Capstone Design · Fall 2026 · Washington University in St. Louis
 
 **Team:** Sam Kang · Alson Yau · Simon He  
 **Faculty advisor:** Professor Shantanu Chakrabartty
